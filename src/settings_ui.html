@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aqua Voice Clone Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #007AFF;
+            --primary-bg: #E5F1FF;
+            --success: #34C759;
+            --danger: #FF3B30;
+            --warning: #FF9500;
+            --bg: #F2F2F7;
+            --surface: #FFFFFF;
+            --secondary-surface: #F8F8FA;
+            --text: #1C1C1E;
+            --text-secondary: #8E8E93;
+            --border: #D1D1D6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 12px 24px rgba(0, 122, 255, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            outline: none;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- Sidebar & Navigation --- */
+        aside {
+            width: 86px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        .side-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            font-size: 24px;
+            color: var(--text-secondary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: transparent;
+        }
+
+        .side-icon:hover {
+            background: var(--secondary-surface);
+            color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .side-icon.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 8px 16px rgba(0, 122, 255, 0.3);
+        }
+
+        /* --- Main Layout --- */
+        .view-container {
+            flex: 1;
+            position: relative;
+            background: var(--bg);
+            overflow: hidden;
+        }
+
+        .view {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .view.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* --- Dashboard UI (Premium Centered) --- */
+        #view-dashboard {
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #FFFFFF 0%, #F2F2F7 100%);
+        }
+
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            padding: 60px;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .app-logo {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: inline-block;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.1));
+        }
+
+        .app-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #1C1C1E 0%, #48484A 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .app-subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin: 8px 0 40px;
+        }
+
+        .power-button {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            position: relative;
+            background: var(--surface);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .power-button::before {
+            content: "";
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+            transition: 0.3s;
+        }
+
+        .power-button:hover {
+            transform: scale(1.03);
+        }
+
+        .power-button:active {
+            transform: scale(0.96);
+        }
+
+        .power-button.on {
+            background: var(--success);
+            color: white;
+            border: none;
+        }
+
+        .power-button.on::before {
+            border-color: var(--success);
+            opacity: 0.5;
+        }
+
+        .power-button.off {
+            color: var(--border);
+        }
+
+        .power-button.off:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .power-button.off:hover::before {
+            border-color: var(--primary);
+        }
+
+        .power-icon {
+            font-size: 72px;
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .power-status {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 4px solid var(--success);
+            animation: ripple 2s infinite;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* --- Settings Base Layout --- */
+        .settings-container {
+            display: flex;
+            flex: 1;
+            height: 100%;
+        }
+
+        .settings-nav {
+            width: 320px;
+            background: var(--secondary-surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+        }
+
+        .section-header {
+            padding: 32px 24px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+        }
+
+        /* --- Prompt List --- */
+        .item-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 16px 24px;
+        }
+
+        .list-card {
+            padding: 14px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+            background: transparent;
+        }
+
+        .list-card:hover {
+            background: rgba(0, 122, 255, 0.05);
+            color: var(--primary);
+        }
+
+        .list-card.active {
+            background: var(--surface);
+            border-color: var(--border);
+            box-shadow: var(--shadow);
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .card-actions {
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.2s;
+            display: flex;
+            gap: 4px;
+        }
+
+        .list-card:hover .card-actions,
+        .list-card.active .card-actions {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* --- Editor --- */
+        .editor-top {
+            padding: 24px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-top h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge {
+            background: var(--primary-bg);
+            color: var(--primary);
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .editor-body {
+            flex: 1;
+            position: relative;
+            padding: 0;
+        }
+
+        textarea#prompt-content {
+            width: 100%;
+            height: 100%;
+            border: none;
+            padding: 40px;
+            font-family: 'Inter', sans-serif;
+            font-size: 16px;
+            line-height: 1.8;
+            color: #3A3A3C;
+            resize: none;
+            background: transparent;
+        }
+
+        textarea#prompt-content::placeholder {
+            color: var(--border);
+        }
+
+        .editor-footer {
+            padding: 20px 32px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--secondary-surface);
+        }
+
+        /* --- UI Components --- */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text);
+        }
+
+        .btn-danger {
+            background: #FFF1F0;
+            color: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FFD93D 100%);
+            color: white;
+            border: none;
+            font-weight: 700;
+        }
+
+        .btn-ai:hover {
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+            transform: scale(1.02);
+        }
+
+        /* --- Dictionary --- */
+        .dictionary-view {
+            padding: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .dict-add-bar {
+            display: flex;
+            gap: 12px;
+            padding: 24px;
+            background: var(--surface);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            border: 1px solid var(--border);
+        }
+
+        .dict-input {
+            flex: 1;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .dict-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-bg);
+        }
+
+        .dict-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+
+        .dict-item {
+            background: var(--surface);
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dict-item:hover {
+            border-color: var(--primary);
+            box-shadow: var(--shadow);
+        }
+
+        .dict-item .words {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .dict-item .key {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .dict-item .val {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* --- Toast --- */
+        #toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(28, 28, 30, 0.95);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 14px 28px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        #toast.show {
+            opacity: 1;
+            bottom: 60px;
+        }
+
+        /* --- Modals --- */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+            z-index: 9000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: 28px;
+            width: 540px;
+            padding: 40px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+            animation: modalIn 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes modalIn {
+            from {
+                transform: scale(0.9) translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <div class="side-icon active" id="nav-prompt" onclick="switchView('prompt')" title="プロンプト">📝</div>
+        <div class="side-icon" id="nav-dict" onclick="switchView('dict')" title="辞書">📖</div>
+    </aside>
+
+    <div class="view-container">
+        <!-- View: Prompt Management -->
+        <div id="view-prompt" class="view active">
+            <div class="settings-container">
+                <div class="settings-nav">
+                    <div class="section-header">
+                        <h2>プロンプト管理</h2>
+                        <button class="btn btn-ghost" onclick="createNewPrompt()" style="padding: 8px;">＋</button>
+                    </div>
+                    <div id="prompt-list" class="item-list">
+                        <!-- Loaded via JS -->
+                    </div>
+                </div>
+                <div class="settings-main">
+                    <div class="editor-top">
+                        <h3 id="prompt-title-display">選択してください</h3>
+                        <div style="display:flex; gap:12px;">
+                            <button class="btn btn-ai" onclick="openAIGenModal()">✨ AI・アシスタント</button>
+                            <button id="btn-activate" class="btn btn-primary" onclick="setActive()"
+                                style="display:none; background: var(--success);">これを適用する</button>
+                        </div>
+                    </div>
+                    <div class="editor-body">
+                        <textarea id="prompt-content"
+                            placeholder="指示内容を自由に記述してください...&#10;&#10;例: 箇条書きでまとめて、最後に重要な数値を抽出してください。"></textarea>
+                    </div>
+                    <div class="editor-footer">
+                        <button class="btn btn-danger" onclick="deletePrompt()">削除</button>
+                        <div style="display:flex; gap:12px; align-items: center;">
+                            <span id="save-status" style="font-size: 12px; color: var(--text-secondary);">未保存</span>
+                            <button class="btn btn-primary" onclick="savePrompt()">現在のプロンプトを保存</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Dictionary -->
+        <div id="view-dict" class="view">
+            <div class="dictionary-view">
+                <h1 style="font-weight: 800; letter-spacing: -1px;">用語辞書</h1>
+                <p style="color: var(--text-secondary); margin-bottom: 32px;">音声認識の誤変換や、専門用語の変換ルールを登録してください。</p>
+
+                <div class="dict-add-bar">
+                    <input type="text" id="dict-key" class="dict-input" placeholder="読み・間違いやすい言葉（例: きょけつ）">
+                    <div style="font-size: 20px; color: var(--border);">→</div>
+                    <input type="text" id="dict-val" class="dict-input" placeholder="正しい表記（例: 虚血）">
+                    <button class="btn btn-primary" onclick="addDictEntry()">追加</button>
+                </div>
+
+                <div id="dict-list" class="dict-grid">
+                    <!-- Loaded via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: AI Gen -->
+    <div id="ai-modal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="margin-top:0; font-weight:800;">AI プロンプト作成</h2>
+            <p style="color:var(--text-secondary); line-height:1.6;">どのような文体や内容で清書したいかを指示してください。AIが最適なシステムプロンプトを書き上げます。
+            </p>
+            <textarea id="ai-request"
+                style="width:100%; height:160px; border:1px solid var(--border); border-radius:18px; margin:24px 0; padding:20px; font-family: inherit; font-size: 15px; background: var(--secondary-surface);"
+                placeholder="例: 精神科の初診受付として、患者さんの現在の症状と家族歴を丁寧に整理してカルテ形式にする指示。"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:16px;">
+                <button class="btn btn-ghost" onclick="closeAIGenModal()">キャンセル</button>
+                <button class="btn btn-primary" id="btn-ai-submit" onclick="generatePromptWithAI()">生成を開始</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let prompts = [];
+        let currentSettings = {};
+        let currentFile = "";
+        let isAppRunning = false;
+        let dictionary = {};
+
+        // --- Core Navigation ---
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.side-icon').forEach(i => i.classList.remove('active'));
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            // アイコンのアクティブ表示
+            if (viewName === 'prompt') loadPrompts();
+            if (viewName === 'dict') loadDictionary();
+        }
+
+        // --- Dashboard logic --- (Status check only)
+        async function checkStatus() {
+            try {
+                await fetch('/api/app/status');
+            } catch (e) { }
+        }
+
+        // --- Prompt logic ---
+        async function loadPrompts() {
+            const [pr, sr] = await Promise.all([fetch('/api/prompts'), fetch('/api/settings')]);
+            prompts = await pr.json();
+            currentSettings = await sr.json();
+            renderPromptList();
+            if (!currentFile && currentSettings.active_prompt) selectPrompt(currentSettings.active_prompt);
+        }
+        function renderPromptList() {
+            const list = document.getElementById('prompt-list');
+            list.innerHTML = "";
+            prompts.forEach(p => {
+                const isUsed = p.name === currentSettings.active_prompt;
+                const card = document.createElement('div');
+                card.className = `list-card ${p.name === currentFile ? 'active' : ''}`;
+                card.innerHTML = `
+                <span>${p.name.replace('.txt', '')} ${isUsed ? '⭐️' : ''}</span>
+                <div class="card-actions">
+                    <button class="btn btn-ghost" style="padding:4px;" onclick="event.stopPropagation(); renamePrompt('${p.name}')">✏️</button>
+                </div>
+            `;
+                card.onclick = () => selectPrompt(p.name);
+                list.appendChild(card);
+            });
+        }
+        function selectPrompt(name) {
+            currentFile = name;
+            const p = prompts.find(x => x.name === name);
+            if (!p) return;
+            document.getElementById('prompt-title-display').innerText = name.replace('.txt', '');
+            document.getElementById('prompt-content').value = p.content;
+            document.getElementById('btn-activate').style.display = (name === currentSettings.active_prompt) ? 'none' : 'block';
+            document.getElementById('save-status').innerText = "読み込み済み";
+            renderPromptList();
+        }
+        async function renamePrompt(old) {
+            const n = prompt("新しいタイトル:", old.replace('.txt', ''));
+            if (!n || n === old.replace('.txt', '')) return;
+            const resp = await fetch('/api/rename_prompt', { method: 'POST', body: JSON.stringify({ old_name: old, new_name: n }) });
+            const d = await resp.json();
+            if (d.status === 'ok') { currentFile = (n.endsWith('.txt') ? n : n + '.txt'); showToast("変更しました"); loadPrompts(); }
+        }
+        async function createNewPrompt() {
+            const n = prompt("名前を入力:");
+            if (!n) return;
+            const resp = await fetch('/api/new_prompt', { method: 'POST', body: JSON.stringify({ name: n }) });
+            if (resp.ok) { showToast("作成しました"); loadPrompts(); }
+        }
+        async function savePrompt() {
+            if (!currentFile) return;
+            const content = document.getElementById('prompt-content').value;
+            const resp = await fetch('/api/save_prompt', { method: 'POST', body: JSON.stringify({ name: currentFile, content: content }) });
+            if (resp.ok) {
+                // ローカルの prompts 配列を更新（これがないと selectPrompt 等で古い内容に戻ってしまう）
+                const p = prompts.find(x => x.name === currentFile);
+                if (p) p.content = content;
+
+                showToast("保存しました");
+                document.getElementById('save-status').innerText = "最新の状態です";
+            }
+        }
+        async function setActive() {
+            await savePrompt();
+            const resp = await fetch('/api/set_active', { method: 'POST', body: JSON.stringify({ name: currentFile }) });
+            if (resp.ok) { currentSettings.active_prompt = currentFile; selectPrompt(currentFile); showToast("使用中の設定として適用しました"); }
+        }
+        async function deletePrompt() {
+            if (!currentFile || !confirm("本当に削除しますか？")) return;
+            await fetch('/api/delete_prompt', { method: 'POST', body: JSON.stringify({ name: currentFile }) });
+            currentFile = ""; loadPrompts();
+        }
+
+        // --- Dictionary logic ---
+        async function loadDictionary() {
+            const r = await fetch('/api/dictionary');
+            dictionary = await r.json();
+            renderDictionary();
+        }
+        function renderDictionary() {
+            const list = document.getElementById('dict-list');
+            list.innerHTML = "";
+            Object.entries(dictionary).forEach(([k, v]) => {
+                const item = document.createElement('div');
+                item.className = "dict-item";
+                item.innerHTML = `
+                <div class="words">
+                    <div class="val">${v}</div>
+                    <div class="key">${k}</div>
+                </div>
+                <button class="btn btn-danger" style="padding:8px;" onclick="deleteDictEntry('${k}')">🗑</button>
+            `;
+                list.appendChild(item);
+            });
+        }
+        async function addDictEntry() {
+            const k = document.getElementById('dict-key').value.trim();
+            const v = document.getElementById('dict-val').value.trim();
+            if (!k || !v) return;
+            dictionary[k] = v;
+            await saveDictionary();
+            document.getElementById('dict-key').value = ""; document.getElementById('dict-val').value = "";
+            renderDictionary();
+        }
+        async function deleteDictEntry(k) {
+            delete dictionary[k]; await saveDictionary(); renderDictionary();
+        }
+        async function saveDictionary() {
+            await fetch('/api/save_dict', { method: 'POST', body: JSON.stringify(dictionary) });
+            showToast("辞書を更新しました");
+        }
+
+        // --- UI Utils ---
+        function showToast(m) {
+            const t = document.getElementById('toast'); t.innerText = m; t.className = 'show';
+            setTimeout(() => t.className = '', 3000);
+        }
+        function openAIGenModal() { document.getElementById('ai-modal').style.display = 'flex'; }
+        function closeAIGenModal() { document.getElementById('ai-modal').style.display = 'none'; }
+        async function generatePromptWithAI() {
+            const req = document.getElementById('ai-request').value; if (!req) return;
+            const btn = document.getElementById('btn-ai-submit'); btn.innerText = "生成中..."; btn.disabled = true;
+            try {
+                const resp = await fetch('/api/generate_prompt', { method: 'POST', body: JSON.stringify({ request: req }) });
+                const d = await resp.json();
+                if (d.status === 'ok') { document.getElementById('prompt-content').value = d.prompt; closeAIGenModal(); showToast("AIが新しいプロンプトを構築しました"); }
+            } finally { btn.innerText = "生成を開始"; btn.disabled = false; }
+        }
+
+        // Input monitoring for save status
+        document.getElementById('prompt-content').oninput = () => { document.getElementById('save-status').innerText = "変更あり (未保存)"; };
+
+        checkStatus();
+        loadPrompts();
+        setInterval(checkStatus, 4000);
+    </script>
+</body>
+
+</html>
