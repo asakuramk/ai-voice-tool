@@ -1,13 +1,13 @@
 """
 polisher.py — AI テキスト清書モジュール
 
-文字起こし結果を GPT-4o に渡し、
+文字起こし結果を Claude に渡し、
 自然な文章・句読点補完・誤字脱字修正を行います。
 """
 
 from __future__ import annotations
 
-from openai import OpenAI
+from anthropic import Anthropic
 
 from . import config
 
@@ -48,10 +48,9 @@ def _load_system_prompt() -> str:
         if prompt_path.exists():
             content = prompt_path.read_text(encoding="utf-8").strip()
             if content:
-                print(f"   [Debug] ✅ プロンプト読み込み成功: {prompt_path.name}")
                 return content
     except Exception as e:
-        print(f"   [Debug] ⚠️ プロンプト読み込みエラー ({prompt_path.name}): {e}")
+        pass
 
     return _DEFAULT_PROMPT
 
@@ -67,10 +66,10 @@ class Polisher:
 
     def __init__(
         self,
-        api_key: str = config.OPENAI_API_KEY,
+        api_key: str = config.ANTHROPIC_API_KEY,
         model: str = config.POLISH_MODEL,
     ) -> None:
-        self._client = OpenAI(api_key=api_key)
+        self._client = Anthropic(api_key=api_key)
         self._model = model
         self._system_prompt = _load_system_prompt()
 
@@ -101,21 +100,18 @@ class Polisher:
 
         # 4. AI による清書
         try:
-            response = self._client.chat.completions.create(
+            response = self._client.messages.create(
                 model=self._model,
-                messages=[
-                    {"role": "system", "content": full_system_prompt},
-                    {"role": "user", "content": replaced_text},
-                ],
+                system=full_system_prompt,
+                messages=[{"role": "user", "content": replaced_text}],
                 temperature=0.3,
                 max_tokens=2048,
             )
-            polished = response.choices[0].message.content
+            text_blocks = [block.text for block in response.content if getattr(block, "type", "") == "text"]
+            polished = "".join(text_blocks).strip()
             if not polished:
-                print("   [Polish] ⚠️ AI の返答が空でした。")
                 polished = replaced_text
         except Exception as e:
-            print(f"   [Polish] ❌ API エラー: {e}")
             polished = replaced_text
 
         # 5. AI 出力後にもう一度辞書を適用 (強制反映)
@@ -132,7 +128,6 @@ class Polisher:
             with open(dict_path, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
-            print(f"   [Dict] ⚠️ 辞書読み込みエラー: {e}")
             return {}
 
     def _apply_dictionary_to_text(self, text: str, dictionary: dict) -> str:

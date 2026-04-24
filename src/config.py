@@ -14,22 +14,24 @@ from dotenv import load_dotenv
 # ─── .env ファイルの読み込み ──────────────────────────────────
 load_dotenv()
 
-# ─── OpenAI API ───────────────────────────────────────────────
-OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
-if not OPENAI_API_KEY:
+# ─── Claude API (Anthropic) ───────────────────────────────────
+ANTHROPIC_API_KEY: str = os.getenv("ANTHROPIC_API_KEY", "")
+if not ANTHROPIC_API_KEY:
     print(
-        "⚠️  警告: OPENAI_API_KEY が設定されていません。\n"
-        "   .env ファイルに OPENAI_API_KEY=sk-xxx を記載してください。"
+        "⚠️  警告: ANTHROPIC_API_KEY が設定されていません。\n"
+        "   .env ファイルに ANTHROPIC_API_KEY=sk-ant-xxx を記載してください。"
     )
 
-# Whisper API で使用するモデル
-WHISPER_MODEL: str = "whisper-1"
+# ローカル文字起こしに使用する Whisper モデル
+WHISPER_MODEL: str = "base"
 
-# 清書に使用するモデル（GPT-4o を推奨）
-POLISH_MODEL: str = "gpt-4o"
+# 清書とプロンプト生成に使用する Claude モデル
+# .env で CLAUDE_MODEL を指定すると上書き可能
+CLAUDE_MODEL: str = os.getenv("CLAUDE_MODEL", "claude-sonnet-4-6")
+POLISH_MODEL: str = CLAUDE_MODEL
 
 # ─── 録音パラメータ ──────────────────────────────────────────
-# Whisper API は 16kHz モノラルを推奨
+# Whisper は 16kHz モノラルを推奨
 SAMPLE_RATE: int = 16_000          # Hz
 CHANNELS: int = 1                  # モノラル
 DTYPE: str = "int16"               # 16-bit PCM
@@ -54,7 +56,7 @@ SETTINGS_FILE: Path = PROJECT_ROOT / "settings.json"
 PID_FILE: Path = Path.expanduser(Path("~/.aqua_voice_clone.pid"))
 
 # ─── デフォルト言語 ──────────────────────────────────────────
-# Whisper API に渡す言語ヒント（日本語）
+# Whisper に渡す言語ヒント（日本語）
 DEFAULT_LANGUAGE: str = "ja"
 
 # ─── ペースト遅延 ────────────────────────────────────────────

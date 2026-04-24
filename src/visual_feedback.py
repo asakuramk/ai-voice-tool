@@ -28,9 +28,8 @@ class RecordingBar:
                 bufsize=1
             )
             self._current_mode = mode
-            print(f"📋 [Visual Feedback] {mode} バーを表示しました。")
         except Exception as e:
-            print(f"⚠️ [Visual Feedback] バーの表示に失敗しました: {e}")
+            pass
 
     def update_progress(self, percentage):
         """バーの進捗（0-100）を更新する。"""
@@ -39,7 +38,7 @@ class RecordingBar:
                 self._process.stdin.write(f"{percentage}\n")
                 self._process.stdin.flush()
             except Exception as e:
-                print(f"⚠️ [Visual Feedback] 進捗更新に失敗: {e}")
+                pass
 
     def stop(self):
         """バーを非表示にする。"""
@@ -52,4 +51,3 @@ class RecordingBar:
                 except: pass
             self._process = None
             self._current_mode = None
-            print("📋 [Visual Feedback] バーを消去しました。")

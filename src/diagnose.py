@@ -10,7 +10,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent))
 
 try:
     from src import config
-    from openai import OpenAI
+    from anthropic import Anthropic
     import sounddevice as sd
     import numpy as np
     import pyperclip
@@ -21,14 +21,18 @@ except ImportError as e:
     sys.exit(1)
 
 def check_api_key():
-    print("\n🔍 [1/5] OpenAI API キーのチェック中...")
-    key = config.OPENAI_API_KEY
+    print("\n🔍 [1/5] Claude API キーのチェック中...")
+    key = config.ANTHROPIC_API_KEY
     if not key:
-        print("   ❌ OPENAI_API_KEY が設定されていません。")
+        print("   ❌ ANTHROPIC_API_KEY が設定されていません。")
         return False
     try:
-        client = OpenAI(api_key=key)
-        client.models.list()
+        client = Anthropic(api_key=key)
+        client.messages.create(
+            model=config.CLAUDE_MODEL,
+            max_tokens=8,
+            messages=[{"role": "user", "content": "ping"}],
+        )
         print("   ✅ API キーは有効です。")
         return True
     except Exception as e:

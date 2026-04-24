@@ -1,4 +1,5 @@
-openai>=1.12.0
+anthropic>=0.49.0
+openai-whisper>=20240930
 sounddevice>=0.4.6
 scipy>=1.12.0
 numpy>=1.26.0

@@ -1,7 +1,7 @@
 """
-transcriber.py — Whisper API 文字起こしモジュール
+transcriber.py — ローカル Whisper 文字起こしモジュール
 
-OpenAI Whisper API を使用して WAV ファイルを文字起こしします。
+ローカルの whisper モデルを使用して WAV ファイルを文字起こしします。
 デフォルトでは日本語 (ja) に最適化されています。
 """
 
@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from openai import OpenAI
+import whisper
 
 from . import config
 
 
 class Transcriber:
-    """OpenAI Whisper API を使った音声→テキスト変換。
+    """ローカル Whisper を使った音声→テキスト変換。
 
     使い方:
         transcriber = Transcriber()
@@ -24,11 +24,10 @@ class Transcriber:
 
     def __init__(
         self,
-        api_key: str = config.OPENAI_API_KEY,
         model: str = config.WHISPER_MODEL,
         language: str = config.DEFAULT_LANGUAGE,
     ) -> None:
-        self._client = OpenAI(api_key=api_key)
+        self._whisper = whisper.load_model(model)
         self._model = model
         self._language = language
 
@@ -37,19 +36,15 @@ class Transcriber:
         if not audio_path.exists():
             raise FileNotFoundError(f"音声ファイルが見つかりません: {audio_path}")
 
-        with open(audio_path, "rb") as audio_file:
-            response = self._client.audio.transcriptions.create(
-                model=self._model,
-                file=audio_file,
-                language=self._language,
-                prompt=prompt,  # 用語ヒントを追加
-                response_format="text",
-            )
-
-        transcript = str(response).strip()
+        result = self._whisper.transcribe(
+            str(audio_path),
+            language=self._language,
+            prompt=prompt or None,
+            fp16=False,
+        )
+        transcript = str(result.get("text", "")).strip()
 
         if not transcript:
-            print("⚠️  文字起こし結果が空でした。音声が短すぎる可能性があります。")
             return ""
 
         return transcript

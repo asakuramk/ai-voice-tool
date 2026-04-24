@@ -26,7 +26,6 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def log_and_print(msg, level="info"):
-    print(msg)
     if level == "info": logger.info(msg)
     elif level == "debug": logger.debug(msg)
     elif level == "error": logger.error(msg)
@@ -104,22 +103,22 @@ class AquaVoiceClone:
                 
                 # Step 1: 文字起こし
                 dict_hint = self._get_dict_hint()
-                log_and_print(f"🔊 Whisper API 呼び出し中... (Hint: {dict_hint[:20]}...)")
+                log_and_print(f"🔊 ローカルWhisperで文字起こし中... (Hint: {dict_hint[:20]}...)")
                 raw_text = self._transcriber.transcribe(wav_path, prompt=dict_hint)
-                log_and_print(f"   [Debug] Whisper生データ: '{raw_text}'")
 
                 if not raw_text or not raw_text.strip():
                     log_and_print("⚠️ 文字起こし結果が空です。", "warning")
                     self._visual_feedback.stop()
                     return
 
+                logger.info(f"Whisper raw: {raw_text}")
                 self._visual_feedback.update_progress(40)
 
                 # Step 2: 清書
-                log_and_print("✨ GPT-4o による清書中...")
+                log_and_print("✨ Claude による清書中...")
                 self._visual_feedback.update_progress(50)
                 polished_text = self._polisher.polish(raw_text)
-                log_and_print(f"   [Debug] 清書後データ: '{polished_text}'")
+                logger.info(f"Polished: {polished_text}")
 
                 if not polished_text or not polished_text.strip():
                     log_and_print("⚠️ 清書結果が空です。原文を使用します。", "warning")
@@ -128,12 +127,11 @@ class AquaVoiceClone:
                 self._visual_feedback.update_progress(90)
 
                 # Step 3: 自動ペースト
-                log_and_print(f"📋 貼り付け実行中... ({len(polished_text)}文字)")
                 remove_placeholder()
                 time.sleep(0.1)
                 paste_text(polished_text)
+                print(polished_text)
                 self._visual_feedback.update_progress(100)
-                log_and_print("✅ 貼り付け完了")
 
                 time.sleep(0.3)
                 self._visual_feedback.stop()
@@ -174,7 +172,7 @@ class AquaVoiceClone:
         sys.exit(0)
 
     def _print_banner(self) -> None:
-        print("🌊 Aqua Voice Clone 稼働中...")
+        pass
 
 def main() -> None:
     log_and_print("--- アプリ起動 ---")

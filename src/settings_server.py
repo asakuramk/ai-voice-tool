@@ -7,7 +7,7 @@ import sys
 import os
 import time
 
-from openai import OpenAI
+from anthropic import Anthropic
 
 # プロジェクトルートをインポートパスに追加
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -131,7 +131,7 @@ class SettingsHandler(http.server.BaseHTTPRequestHandler):
             return
 
         try:
-            client = OpenAI(api_key=config.OPENAI_API_KEY)
+            client = Anthropic(api_key=config.ANTHROPIC_API_KEY)
             meta_prompt = """あなたは世界最高峰のプロンプトエンジニアです。
 ユーザーの要望に基づき、音声文字起こしテキストを清書・加工するための「システムプロンプト」を作成してください。
 
@@ -147,15 +147,15 @@ class SettingsHandler(http.server.BaseHTTPRequestHandler):
 
 出力は、そのまま prompt.txt として使用可能なシステムプロンプトの内容のみにしてください。前置きや解説は一切不要です。"""
 
-            response = client.chat.completions.create(
-                model="gpt-4o",
-                messages=[
-                    {"role": "system", "content": "You are a prompt engineering expert."},
-                    {"role": "user", "content": meta_prompt.format(request=user_request)}
-                ],
-                temperature=0.7
+            response = client.messages.create(
+                model=config.CLAUDE_MODEL,
+                system="You are a prompt engineering expert.",
+                messages=[{"role": "user", "content": meta_prompt.format(request=user_request)}],
+                max_tokens=1800,
+                temperature=0.7,
             )
-            generated_content = response.choices[0].message.content.strip()
+            text_blocks = [block.text for block in response.content if getattr(block, "type", "") == "text"]
+            generated_content = "".join(text_blocks).strip()
             self._send_json({"status": "ok", "prompt": generated_content})
         except Exception as e:
             self._send_json({"status": "error", "message": str(e)})

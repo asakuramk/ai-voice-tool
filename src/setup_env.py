@@ -5,7 +5,8 @@ import time
 
 REQUIRED_LIBS = [
     ("psutil", "psutil"),
-    ("openai", "openai"),
+    ("anthropic", "anthropic"),
+    ("whisper", "openai-whisper"),
     ("pynput", "pynput"),
     ("sounddevice", "sounddevice"),
     ("scipy", "scipy"),
